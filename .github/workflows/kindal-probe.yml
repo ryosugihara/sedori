@@ -1,0 +1,30 @@
+name: KINDAL読み方の確認
+
+on:
+  push:
+    paths:
+      - ".github/workflows/kindal-probe.yml"
+      - "せどり/コーディング/scripts/kindal_probe.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: KINDALの新着の並び方を確かめる
+        run: python せどり/コーディング/scripts/kindal_probe.py
+      - name: 結果を保存
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add せどり/データ/recon/KINDAL_PROBE.txt
+          git commit -m "KINDAL読み方の確認結果 [skip ci]" || exit 0
+          for i in 1 2 3; do git pull --rebase --autostash origin ${{ github.ref_name }} || true; git push && exit 0; sleep 5; done
