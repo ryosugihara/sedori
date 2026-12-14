@@ -1,0 +1,90 @@
+GET https://shop.kind.co.jp/products.json?limit=250&page=1 -> 200 701KB 0.57s cache=DYNAMIC
+
+[お店全体の新着] 250件
+  2026-12-13T22:17:25+09:00 | created 2026-12-13T22:10:59+09:00 | Christian Dior | ファッション小物 | シルクカシミアストール
+  2026-12-13T22:17:25+09:00 | created 2026-12-13T22:10:59+09:00 | Christian Dior | トップス | アトリエプリントスウェット
+  2026-12-13T22:17:25+09:00 | created 2026-12-13T22:10:59+09:00 | stein | アウター | プリーツジャケット
+  2026-12-13T22:17:25+09:00 | created 2026-12-13T22:10:59+09:00 | LOUIS VUITTON×HUMAN MADE | トップス | プリントクルーネックスウェット
+  2026-12-13T22:17:25+09:00 | created 2026-12-13T22:10:59+09:00 | COMME des GARCONS | バッグ | フェイクレザーミニボストンバッグ
+  2026-12-13T22:17:24+09:00 | created 2026-12-13T22:10:59+09:00 | CDG JUNYA WATANABE MAN×Jamiroquai Jay Kay | アウター | バイカラーブルゾンジャケット
+  2026-12-13T22:17:24+09:00 | created 2026-12-13T22:10:59+09:00 | stein | ボトムス | プリーツパンツ
+  2026-12-13T22:17:24+09:00 | created 2026-12-13T22:10:59+09:00 | AMI Alexandre Mattiussi | トップス | クルーネックロゴスウェット
+  2026-12-13T22:17:24+09:00 | created 2026-12-13T22:10:58+09:00 | PRADA | シューズ | ダイアパソン オペーク ブラッシュドレザー レースアップシューズ
+  2026-12-13T22:17:23+09:00 | created 2026-12-13T22:10:59+09:00 | Andrea Ya’aqov | アウター | ダウンウールコート
+  2026-12-13T22:17:23+09:00 | created 2026-12-13T22:10:59+09:00 | MAISON KITSUNE | トップス | ロゴプルオーバースウェット
+  2026-12-13T22:17:23+09:00 | created 2026-12-13T22:10:59+09:00 | JUNYA WATANABE MAN | アウター | レザーブルゾンジャケット
+  2026-12-13T22:17:23+09:00 | created 2026-12-13T22:10:59+09:00 | NANGA×AMERI | アウター | クロップドダウンジャケット
+  2026-12-13T22:17:23+09:00 | created 2026-12-13T22:10:59+09:00 | BALENCIAGA | シューズ | ダメージ加工ダブルモンクレザーシューズ
+  2026-12-13T22:17:22+09:00 | created 2026-12-13T22:10:59+09:00 | MIU MIU | トップス | Vネックニット
+  ... 最後: 2026-12-13T21:27:34+09:00 / 2026-12-13T21:11:04+09:00
+  published_at が新しい順か: True
+  created_at が新しい順か: False
+  vendor 上位: Supreme:7, BALENCIAGA:6, LOUIS VUITTON:6, HERMES:6, stussy:6, ENFOLD:5, refomed:5, THE NORTH FACE:5, CARHARTT WIP:4, Christian Dior:3, AMI Alexandre Mattiussi:3, PRADA:3, MIU MIU:3, MONCLER:3, AURALEE:3, MAISON SPECIAL:3, EVISU:3, stein:2, JUNYA WATANABE MAN:2, KOLOR:2, Maison MIHARA YASUHIRO:2, Lui’s:2, NAMACHEKO:2, COMME des GARCONS HOMME DEUX:2, LOEWE:2, EMPORIO ARMANI:2, Simone Rocha:2, Hirotaka:2, DRIES VAN NOTEN:2, LEFLAH:2, sacai:2, CELINE:2, JOHN LAWRENCE SULLIVAN:2, KISHIDAMIKI:2, RICK OWENS:2, CRIMIE:2, PRANK PROJECT:2, NEON SIGN:2, My Beautiful Landlet:2, H BEAUTY＆YOUTH:2
+GET https://shop.kind.co.jp/collections/saint-laurent-paris/products.json?limit=10&page=1 -> 200 30KB 0.15s cache=DYNAMIC
+
+[売り場 saint-laurent-paris] 先頭10件
+  全体の新着に有 | 2026-12-13T21:27:52+09:00 | Saint Laurent Paris | ダイナソーニット411363
+  全体には無   | 2026-12-13T18:17:24+09:00 | Saint Laurent Paris | デリ ペーパーバッグ　テイクアウト紙袋風クラッチバッグ
+  全体には無   | 2026-12-12T21:27:23+09:00 | Saint Laurent Paris | ヒールブーツ
+  全体には無   | 2026-12-12T20:27:22+09:00 | Saint Laurent Paris | ｙｓｌロゴバングル
+  全体には無   | 2026-12-12T20:28:23+09:00 | Saint Laurent Paris | カットオフデニムパンツ419849
+  全体には無   | 2026-12-12T18:27:37+09:00 | Saint Laurent Paris | エディ期　ジップバイカーレザーデニムパンツ　330285 Y859H
+  全体には無   | 2026-12-12T18:27:28+09:00 | Saint Laurent Paris | スキニーデニムパンツ
+  全体には無   | 2026-12-10T21:48:13+09:00 | Saint Laurent Paris | ミリタリージャケット487783
+  全体には無   | 2026-12-10T21:47:36+09:00 | Saint Laurent Paris | ボア ムートンジャケット494170
+  全体には無   | 2026-12-10T19:37:44+09:00 | Saint Laurent Paris | Organic Hoop Earrings in Goldenフープピアス774
+GET https://shop.kind.co.jp/collections/yves-saint-laurent/products.json?limit=10&page=1 -> 200 30KB 0.15s cache=DYNAMIC
+
+[売り場 yves-saint-laurent] 先頭10件
+  全体には無   | 2026-12-12T20:27:31+09:00 | Yves Saint Laurent Rive Gauche | デニムパンツ151993
+  全体には無   | 2026-12-12T18:27:23+09:00 | Yves Saint Laurent | ネクタイ
+  全体には無   | 2026-12-12T18:27:25+09:00 | Yves Saint Laurent | ネクタイ
+  全体には無   | 2026-12-11T21:27:36+09:00 | Yves Saint Laurent | ネクタイ
+  全体には無   | 2026-12-11T20:37:58+09:00 | Yves Saint Laurent Rive Gauche | セットアップスーツ126104
+  全体には無   | 2026-12-11T19:27:32+09:00 | Yves Saint Laurent | マフラー
+  全体には無   | 2026-12-08T20:47:33+09:00 | Yves Saint Laurent | ショート丈ダブルジャケット
+  全体には無   | 2026-12-08T20:48:25+09:00 | Yves Saint Laurent | ハイウエストストライプパンツHH014-627
+  全体には無   | 2026-12-07T19:28:04+09:00 | Yves Saint Laurent Rive Gauche | モンバサトムフォード期ハンドバッグ205118
+  全体には無   | 2026-12-06T20:37:51+09:00 | Yves Saint Laurent Rive Gauche | ベロアシルク混フーデッドテーラードジャケットRGD08 P3 340 518 0
+GET https://shop.kind.co.jp/collections/undercover/products.json?limit=10&page=1 -> 200 27KB 0.14s cache=DYNAMIC
+
+[売り場 undercover] 先頭10件
+  全体の新着に有 | 2026-12-13T22:17:21+09:00 | UNDERCOVER | トラックジャケット
+  全体には無   | 2026-12-13T21:27:23+09:00 | UNDERCOVER | 25AWコーデュロイパンツUC2E4501
+  全体には無   | 2026-12-13T21:27:23+09:00 | UNDERCOVER | 26AWbut beautifulデニムパンツUC2F1507
+  全体には無   | 2026-12-13T21:27:21+09:00 | UNDERCOVER | パンツUCA4505
+  全体には無   | 2026-12-13T20:37:40+09:00 | UNDERCOVER | 26AW Distressed Design Knit Oversized Ca
+  全体には無   | 2026-12-13T20:37:38+09:00 | UNDERCOVER×Cindy Sherman | 26AW Cindy Sherman Print Jacquard Patche
+  全体には無   | 2026-12-13T20:37:39+09:00 | UNDERCOVER×STRANGER THINGS | × Netflix STRANGER THINGS 22AW HELLFIRE 
+  全体には無   | 2026-12-13T20:37:41+09:00 | UNDERCOVER×Justin Davis | 24SS Brass chain bracelet ブラス チェーン Tバー ブ
+  全体には無   | 2026-12-13T20:37:40+09:00 | UNDERCOVER×Studio Valentin Loellmann | 26AW Studio Valentin Loellmann × UNDERCO
+  全体には無   | 2026-12-13T16:17:18+09:00 | UNDERCOVER | 26SSbut beautifulデニムジャケットUC1F4204-1
+GET https://shop.kind.co.jp/collections/dior-homme/products.json?limit=10&page=1 -> 200 28KB 0.15s cache=DYNAMIC
+
+[売り場 dior-homme] 先頭10件
+  全体には無   | 2026-12-11T17:27:33+09:00 | Dior Homme | 総柄シルクネクタイ
+  全体には無   | 2026-12-11T01:57:48+09:00 | Dior Homme | ショルダーバッグ
+  全体には無   | 2026-12-08T18:27:22+09:00 | Dior Homme | クラッシュ＆リペアジーンズ
+  全体には無   | 2026-12-07T21:38:17+09:00 | Dior Homme | オブリーク総柄ニットカーディガン 213M233AT393
+  全体には無   | 2026-12-07T18:27:23+09:00 | Dior Homme | 06AWDEVILLE MESSENGERショルダーバッグ
+  全体には無   | 2026-12-06T21:27:43+09:00 | Dior Homme | bee刺繍ロングスリーブシャツ
+  全体には無   | 2026-12-05T19:27:47+09:00 | Dior Homme | 05SSエディ期スキニーパンツ5EH1011498
+  全体には無   | 2026-12-05T19:27:47+09:00 | Dior Homme | 05AWエディ期デニムパンツ5HH1015296
+  全体には無   | 2026-12-04T22:37:21+09:00 | Dior Homme | コットンデニムパンツ
+  全体には無   | 2026-12-02T21:28:14+09:00 | Dior Homme | 襟刺繍長袖シャツ463C541W5580
+GET https://shop.kind.co.jp/collections/balmain/products.json?limit=10&page=1 -> 200 28KB 0.15s cache=DYNAMIC
+
+[売り場 balmain] 先頭10件
+  全体には無   | 2026-12-10T17:27:42+09:00 | BALMAIN | デニムパンツW5HT551
+  全体には無   | 2026-12-07T19:27:24+09:00 | BALMAIN | コート1595
+  全体には無   | 2026-12-05T20:37:32+09:00 | BALMAIN | ウールジャケットSF18500
+  全体には無   | 2026-12-04T21:08:51+09:00 | BALMAIN | スウェットパンツ56321240
+  全体には無   | 2026-12-04T21:08:56+09:00 | BALMAIN | ロングスリーブカットソー
+  全体には無   | 2026-12-04T18:27:23+09:00 | BALMAIN | モノグラムジャガードバックパック210221
+  全体には無   | 2026-11-30T21:47:48+09:00 | BALMAIN | FLOCKY SMALL LOGO T-SHIRTEF000B069 FLOCK
+  全体には無   | 2026-11-30T21:48:01+09:00 | BALMAIN | 長袖TシャツBT4820 J0035
+  全体には無   | 2026-11-27T21:37:37+09:00 | BALMAIN | デニムジャケットRH18205D025
+  全体には無   | 2026-11-24T16:27:22+09:00 | PIERRE BALMAIN | ウールコート
+GET https://shop.kind.co.jp/products.json?limit=5&page=1 -> 200 12KB 0.12s cache=DYNAMIC
+
+5秒後の先頭: [8153103761459, 8153103728691, 8153103433779, 8153103335475, 8153102942259] / 最初: [8153103761459, 8153103728691, 8153103433779, 8153103335475, 8153102942259]
