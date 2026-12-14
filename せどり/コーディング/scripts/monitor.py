@@ -88,6 +88,19 @@ MAX_PAGES = 20                        # 安全のための上限（無限ルー�
 # KINDALの新着チェックで、各売り場の先頭から何件を見るか（新着は先頭に並ぶ。
 # 数秒ごとに見るので少なくて足りる。250件全部を毎回読むより、お店への負担も軽い）
 KINDAL_NEWEST_LIMIT = int(os.environ.get("KINDAL_NEWEST_LIMIT", "50"))
+# ---- KINDALの『発売時刻』に合わせた見張り（2026-12-14 依頼: 通知が遅くて競合に負ける）----
+# 実測(recon/KINDAL_PROBE.txt): KINDALは新着を10分ごとにまとめて公開する
+# （毎時 7分・17分・27分…の 15秒ごろ〜次の分の終わりごろ。1回 約40件）。
+# そこで『公開の時間帯』だけ短い間隔で、お店全体の新着ページ1枚を読む（1回の読み込みで全ブランド分）。
+# それ以外の時間はゆっくり読む。合計の読み込み回数は前より少なく、お店に止められにくい。
+# （11/28〜12/14 は5売り場を5秒ごとに同時に読んでいたため、お店から『読みすぎ』と止められ続け、
+#   実際には平均1分以上の間隔になっていた。その反省で作り直し）
+KINDAL_DROP_MINUTE = int(os.environ.get("KINDAL_DROP_MINUTE", "7"))        # 10分のうち何分目に公開されるか
+KINDAL_HOT_FROM = int(os.environ.get("KINDAL_HOT_FROM", "-15"))            # 公開の何秒前から急ぐか
+KINDAL_HOT_TO = int(os.environ.get("KINDAL_HOT_TO", "135"))                # 公開の何秒後まで急ぐか
+KINDAL_HOT_SECONDS = float(os.environ.get("KINDAL_HOT_SECONDS", "2"))       # 公開の時間帯の間隔（11/28以前に5時間続けても止められなかった速さ）
+KINDAL_COLD_SECONDS = float(os.environ.get("KINDAL_COLD_SECONDS", "15"))    # それ以外の時間の間隔
+KINDAL_STORE_LIMIT = int(os.environ.get("KINDAL_STORE_LIMIT", "100"))       # お店全体の新着を何件読むか
 # KINDALは専用の見張り役(スレッド)で、他の店と同時に動かす。共有する記録の読み書き・
 # 画像照合(AI)がぶつからないようにする鍵
 STATE_LOCK = threading.RLock()   # 見た記録の更新・保存・サーバー保存
@@ -190,6 +203,7 @@ def build_item(product, brand_name, shop_base=SHOP, shop_label="KINDAL"):
         "shop": shop_label,
         "category": product.get("product_type", ""),  # 商品の分類（財布/バッグ等）
         "vendor": product.get("vendor", ""),  # お店のブランド表記（例: BALMAIN / PIERRE BALMAIN）
+        "published_at": product.get("published_at"),  # お店で公開された時刻（通知の遅れを測る）
     }
 
 
@@ -209,6 +223,37 @@ def kindal_items_newest(brand):
            f"?limit={KINDAL_NEWEST_LIMIT}&page=1")
     data = http_get_json(url)
     return [build_item(p, brand["name"], SHOP, "KINDAL") for p in data.get("products", [])]
+
+
+def kindal_store_newest():
+    """KINDAL のお店全体の新着（公開が新しい順）を1回の読み込みで返す。
+    どのブランドの物かは vendor（お店のブランド表記）で分ける（watch_brands.json の vendor_starts）"""
+    data = http_get_json(f"{SHOP}/products.json?limit={KINDAL_STORE_LIMIT}&page=1")
+    return data.get("products", [])
+
+
+def kindal_vendor_match(product, brand):
+    v = (product.get("vendor") or "").strip().lower()
+    return any(v.startswith(x.lower()) for x in brand.get("vendor_starts", []))
+
+
+def kindal_items_page1(brand):
+    """KINDAL の1売り場の先頭250件（取りこぼしの保険。全ページは読まない＝お店への負担を減らす）"""
+    url = f"{SHOP}/collections/{brand['collection']}/products.json?limit={PER_PAGE}&page=1"
+    return [build_item(p, brand["name"], SHOP, "KINDAL")
+            for p in http_get_json(url).get("products", [])]
+
+
+def _iso_to_ts(s):
+    """'2026-12-13T22:17:25+09:00' → UNIX時刻（読めなければ None）"""
+    try:
+        import datetime
+        return datetime.datetime.fromisoformat(s).timestamp()
+    except Exception:
+        return None
+
+
+_notify_delays = []  # (公開から速報までの秒数, 商品名) … 速さの記録に出す
 
 
 def bring_items(brand):
@@ -700,6 +745,10 @@ def check_source(brands, seen, first_run, get_items, do_slow=True, wait=None, fa
                     if mid:
                         fast_sent[str(it.get("id"))] = mid
                         _fast_sent_total[0] += 1
+                        pub = _iso_to_ts(it.get("published_at") or "")
+                        if pub and time.time() - pub < 3600:
+                            _notify_delays.append((round(time.time() - pub, 1),
+                                                   str(it.get("title", ""))[:30]))
             def decide(it, b=b, profit_only=profit_only, fast_sent=fast_sent,
                        skipped_by_priority=skipped_by_priority):
                 """写真の照合をして、通知するか(True)を決める。速報済みの物はカードを書き換える"""
@@ -1178,8 +1227,17 @@ def main():
 
     rinkan_wins = parse_windows(RINKAN_WINDOW)
     end_time = adjust_end(time.time() + LOOP_MINUTES * 60, parse_windows(PROTECT_WINDOWS))
-    print(f"ループ監視開始: KINDALは専用の見張り役で{KINDAL_SECONDS}秒ごと(各売り場の先頭{KINDAL_NEWEST_LIMIT}件・速報)"
-          f"・全ページは{SLOW_SECONDS}秒で一巡 / "
+    # 監視の交代（次の回の準備に約5分）が KINDAL の公開時刻に重ならないよう、
+    # 終わりを『公開の時間帯が終わった直後（10分のうち KINDAL_DROP_MINUTE+2.5 分目ごろ）』にそろえる。
+    # 次の回は約5分後（次の公開の前）に始まる。
+    _cyc = (end_time + 9 * 3600) % 600
+    _target = (KINDAL_DROP_MINUTE * 60 + KINDAL_HOT_TO + 10) % 600
+    _back = (_cyc - _target) % 600
+    if end_time - _back > time.time() + 30 * 60:
+        end_time -= _back
+    print(f"ループ監視開始: KINDALは専用の見張り役で、公開の時間帯(毎時{KINDAL_DROP_MINUTE}分〜10分ごと)は"
+          f"{KINDAL_HOT_SECONDS}秒ごと・ふだんは{KINDAL_COLD_SECONDS}秒ごとにお店全体の新着を読む(速報)"
+          f"・各売り場の保険は{SLOW_SECONDS}秒で一巡 / "
           f"他の店は{POLL_SECONDS}秒ごと（RINKANは{RINKAN_WINDOW}の間{RINKAN_WINDOW_SECONDS}秒ごと） / "
           f"②ブランドは{SLOW_SECONDS}秒ごと / 終了 {time.strftime('%H:%M', time.gmtime(end_time + 9 * 3600))}(日本時間)")
 
@@ -1287,6 +1345,14 @@ def main():
                     "高山質店はお店の許可どおり10分に1回だけ読み、間は前回の結果を使う。"
                     "『15秒以上かかったチェック』は、新着の画像照合などで監視が止まっていた時間。",
             "店ごと": sites,
+            "KINDAL_公開から速報までの秒数": (lambda ds: {
+                "件数": len(ds),
+                "ふつう": q([d for d, _ in ds], 0.5),
+                "遅い時(上位10%)": q([d for d, _ in ds], 0.9),
+                "最近の10件": [{"秒": d, "商品": t} for d, t in ds[-10:]],
+            })(list(_notify_delays)),
+            "KINDAL_読みすぎの合図の回数": snap.get("limited", 0),
+            "KINDAL_公開時の間隔(秒)": snap.get("hot_iv", KINDAL_HOT_SECONDS),
             "15秒以上かかったチェック": [
                 {"秒": s, "店": site, "時刻": t} for s, site, t in snap["slowest"]],
         }
@@ -1305,56 +1371,81 @@ def main():
     kindal_pool = ThreadPoolExecutor(max_workers=max(1, len(kindal_brands)))
 
     def kindal_fast_check():
-        futs = [(b["collection"], kindal_pool.submit(kindal_items_newest, b)) for b in kindal_brands]
-        got, limited = {}, False
-        for col, f in futs:
-            try:
-                got[col] = f.result()
-            except Exception as e:
-                got[col] = e
-                if isinstance(e, urllib.error.HTTPError) and e.code in (403, 429):
-                    limited = True
+        """お店全体の新着1ページを1回だけ読み、ブランドごとに分けて新着を調べる。
+        戻り値: (通知する物, 読みすぎの合図の待ち秒数(無ければ0), 速報を送ったか)"""
+        try:
+            products = kindal_store_newest()
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 429):
+                try:
+                    ra = int(e.headers.get("Retry-After") or 0)
+                except Exception:
+                    ra = 0
+                return [], max(ra, 30), False
+            raise
+
+        recent = time.time() - 3 * 3600
 
         def getter(b):
-            r = got[b["collection"]]
-            if isinstance(r, Exception):
-                raise r
-            return r
+            if not b.get("vendor_starts"):
+                return kindal_items_newest(b)  # 表記の決まりが無いブランドは売り場を読む
+            # 3時間より前に公開された物は、前の回や保険の確認で見ているはずなので新着にしない
+            # （売り場に入っていない古い商品が、切り替えの時に『新着』として一度に届かないように）
+            return [build_item(p, b["name"], SHOP, "KINDAL") for p in products
+                    if kindal_vendor_match(p, b)
+                    and (_iso_to_ts(p.get("published_at") or "") or time.time()) >= recent]
         before = _fast_sent_total[0]
         items = check_source(kindal_brands, kindal_seen, False, getter, True, wait=0,
                              fast_notify=True)
-        return items, limited, _fast_sent_total[0] != before
+        return items, 0, _fast_sent_total[0] != before
+
+    def in_drop_window(ts):
+        """KINDALの公開の時間帯か（日本時間で10分ごと）"""
+        sec = (ts + 9 * 3600) % 600
+        start = (KINDAL_DROP_MINUTE * 60 + KINDAL_HOT_FROM) % 600
+        return (sec - start) % 600 < (KINDAL_HOT_TO - KINDAL_HOT_FROM)
 
     def kindal_worker():
-        fails = 0
+        hot_iv = KINDAL_HOT_SECONDS
+        blocked_until = 0.0  # 読みすぎの合図を受けたら、この時刻までは読まない
         n = max(1, len(kindal_brands))
         next_fast, next_full, full_i = time.time(), time.time() + SLOW_SECONDS / n, 0
         while time.time() < end_time:
             now = time.time()
+            hot = in_drop_window(now)
+            if hot and next_fast - now > hot_iv and now >= blocked_until:
+                next_fast = now  # 公開の時間帯に入ったら、ゆっくりの待ちを打ち切ってすぐ読む
             try:
                 if now >= next_fast:
-                    items, limited, sent = timed("KINDAL(新着)", "kindal", KINDAL_SECONDS,
-                                                 kindal_fast_check)
-                    fails = fails + 1 if limited else 0
-                    iv = KINDAL_SECONDS if not fails else min(300, KINDAL_SECONDS * (2 ** fails))
-                    if fails:
-                        print(f"  KINDALから読みすぎの合図 → {iv}秒あけます（{fails}回連続）")
-                    next_fast = now + iv
+                    label = "KINDAL(公開の時間帯)" if hot else "KINDAL(ふだん)"
+                    items, wait_s, sent = timed(label, "kindal", hot_iv if hot else KINDAL_COLD_SECONDS,
+                                                kindal_fast_check)
+                    if wait_s:
+                        # 読みすぎの合図: お店の指示(Retry-After)どおり待ち、公開の時間帯の間隔も少し広げる
+                        hot_iv = min(5.0, hot_iv + 0.5)
+                        with speed_lock:
+                            speed["limited"] = speed.get("limited", 0) + 1
+                            speed["hot_iv"] = hot_iv
+                        print(f"  KINDALから読みすぎの合図 → {wait_s}秒待ちます（公開時の間隔を{hot_iv}秒に）")
+                        next_fast = blocked_until = now + wait_s
+                    else:
+                        next_fast = now + (hot_iv if hot else KINDAL_COLD_SECONDS)
                     handle(items, force_save=sent)
                     continue
-                if now >= next_full and kindal_brands:
+                # 取りこぼしの保険（各売り場の先頭250件）は、公開の時間帯を避けて読む
+                if now >= next_full and kindal_brands and not hot:
                     b = kindal_brands[full_i % n]
                     full_i += 1
                     next_full = now + SLOW_SECONDS / n
                     before = _fast_sent_total[0]
-                    items = timed("KINDAL(全ページ・1売り場ずつ)", "kindal_full", SLOW_SECONDS / n,
-                                  lambda: check_source([b], kindal_seen, False, kindal_items, True,
-                                                       wait=0, fast_notify=True))
+                    items = timed("KINDAL(保険・1売り場ずつ)", "kindal_full", SLOW_SECONDS / n,
+                                  lambda: check_source([b], kindal_seen, False, kindal_items_page1,
+                                                       True, wait=0, fast_notify=True))
                     handle(items, force_save=_fast_sent_total[0] != before)
                     continue
             except Exception as e:
                 print(f"  KINDALチェック中のエラー（続行）: {e}")
-            time.sleep(max(0.05, min(0.5, min(next_fast, next_full) - time.time())))
+            time.sleep(max(0.05, min(0.25, min(next_fast, next_full) - time.time())))
 
     kindal_thread = threading.Thread(target=kindal_worker, name="kindal", daemon=True)
     kindal_thread.start()

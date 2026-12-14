@@ -3,11 +3,17 @@
   "brands": [
     {
       "name": "Saint Laurent",
-      "collection": "saint-laurent-paris"
+      "collection": "saint-laurent-paris",
+      "vendor_starts": [
+        "saint laurent"
+      ]
     },
     {
       "name": "Saint Laurent",
-      "collection": "yves-saint-laurent"
+      "collection": "yves-saint-laurent",
+      "vendor_starts": [
+        "yves saint laurent"
+      ]
     },
     {
       "name": "Undercover",
@@ -17,12 +23,18 @@
         "denim",
         "ジーンズ",
         "jeans"
+      ],
+      "vendor_starts": [
+        "undercover"
       ]
     },
     {
       "name": "Dior Homme",
       "collection": "dior-homme",
-      "seen_key": "dior-homme@2026-11-25"
+      "seen_key": "dior-homme@2026-11-25",
+      "vendor_starts": [
+        "dior homme"
+      ]
     },
     {
       "name": "Balmain",
@@ -33,6 +45,10 @@
         "ピエールバルマン",
         "ピエール バルマン",
         "ピエール・バルマン"
+      ],
+      "vendor_starts": [
+        "balmain",
+        "pierre balmain"
       ]
     }
   ],
